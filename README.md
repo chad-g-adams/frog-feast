@@ -1,10 +1,15 @@
-# Frog Feast
+# Math Games
 
-A multiplication game for the iPad. Hop the frog around the pond and eat every
-lily pad whose answer equals the number at the top (for example, when the number
-is 24, eat `4 × 6`, `8 × 3`, `12 × 2`, ...).
+Two multiplication games for the iPad. Opening the page shows a **Pick a game**
+screen; the **🎮 All games** button on each game's start screen returns to it.
 
-## How to play
+- **Frog Feast** – hop the frog around the pond and eat every lily pad whose
+  answer equals the number at the top (for example, when the number is 24, eat
+  `4 × 6`, `8 × 3`, `12 × 2`, ...).
+- **Jungle Dash** – pick an animal and race through the jungle to a treasure
+  chest full of gold coins, answering a question to get past each obstacle.
+
+## How to play Frog Feast
 
 - **Tap a lily pad** to hop there (or swipe to hop one square).
 - **Tap the frog**, or the **Chomp!** button, to eat the pad it is sitting on.
@@ -24,13 +29,41 @@ is 24, eat `4 × 6`, `8 × 3`, `12 × 2`, ...).
   snakes roam the pond. The **☰** button returns to that screen.
 - With a keyboard: arrow keys to move, space to eat.
 
+## How to play Jungle Dash
+
+- **Pick your animal** on the start screen. There are 16: monkey, tiger,
+  elephant, parrot, croc, gorilla, leopard, rhino, orangutan, hippo, giraffe,
+  zebra, kangaroo, flamingo, turtle and sloth. All are available from the start.
+- Your animal runs by itself. When something is in the way (a rolling log, a
+  tumbling boulder, a snake, a crocodile river or a bat) a question appears
+  with four answers. **Tap the right answer** to jump over it or duck under it.
+- Time slows down while the question is showing, and the yellow bar shows how
+  long is left before the obstacle arrives.
+- A wrong answer, or running out of time, costs a heart, and the game shows the
+  correct answer. Three hearts per game.
+- **Gold coins:** each right answer earns coins, and right answers in a row are
+  worth more each time (10, 20, 30, up to 50).
+- **Treasure:** get past every obstacle to reach the chest, worth 100 coins, or
+  150 for a run with no mistakes. Each run earns 3 stars for no mistakes, 2 for
+  one mistake and 1 otherwise.
+- Each new jungle has one more obstacle (8 at first, up to 12) and bigger
+  times tables.
+- On the start screen, choose the times tables (up to 5, 10 or 12) and the
+  **time for each question**: 10, 20 or 30 seconds, 1 minute, or **No rush**,
+  where the obstacle waits until you answer. It starts at 20 seconds, and a
+  change takes effect from the next question.
+  The **☰** button pauses the game and returns to that screen.
+- The best coin total is kept on the iPad. There is no leaderboard for this
+  game yet.
+- With a keyboard: keys 1 to 4 pick an answer.
+
 ## Files
 
-The game is three plain files, with nothing to install or build:
+The games are three plain files, with nothing to install or build:
 
-- `index.html` – the whole game
-- `icon.png` – the home-screen icon
-- `sw.js` – lets the game work without internet (only when hosted over HTTPS)
+- `index.html` – the game picker and both games
+- `frog-icon.png` – the home-screen icon
+- `sw.js` – lets the games work without internet (only when hosted over HTTPS)
 
 ## Getting it onto the iPad
 
@@ -55,7 +88,7 @@ The game works only while this computer is on and running the command below.
 4. Tap the **Share** button (the square with an arrow), then
    **Add to Home Screen**, then **Add**.
 
-The Frog Feast icon now opens the game full screen. If the page does not load,
+The new icon (a frog, named Math Games) opens the game picker full screen. If the page does not load,
 the computer's firewall may be blocking port 8000 (`sudo ufw allow 8000/tcp`).
 
 ### Option B: free web hosting (works anywhere, and offline)

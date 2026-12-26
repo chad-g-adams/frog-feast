@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Frog Feast</title>
+<title>Math Games</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Frog Feast">
+<meta name="apple-mobile-web-app-title" content="Math Games">
 <meta name="theme-color" content="#0b3d4a">
 <link rel="apple-touch-icon" href="frog-icon.png">
 <link rel="icon" href="frog-icon.png">
@@ -38,7 +38,7 @@
     flex: 0 0 auto; padding: 2px 6px 8px;
   }
   #stats { flex: 1 1 0; font-size: 20px; font-weight: 600; line-height: 1.35; }
-  #stats .small { opacity: .8; font-size: 16px; }
+  #stats .small, #jdStats .small { opacity: .8; font-size: 16px; }
   #lives { letter-spacing: 2px; white-space: nowrap; }
   #goal { flex: 0 0 auto; text-align: center; }
   #goal .label { font-size: 16px; text-transform: uppercase; letter-spacing: 2px; opacity: .8; }
@@ -165,6 +165,7 @@
   .board .sc { flex: 0 0 auto; font-weight: 700; }
   .board .none { text-align: center; opacity: .8; }
   #boardBtn { margin: 12px 0 0; font-size: 18px; }
+  #gamesBtn { margin: 12px 0 0 10px; font-size: 18px; }
   #topBoard { margin-top: 12px; }
 
   .chars button { padding: 8px 10px; min-width: 76px; }
@@ -180,9 +181,75 @@
     25%, 75% { transform: translateY(-16%) rotate(12deg); }
   }
 
+  /* ---------- game picker ---------- */
+  #pickScreen { z-index: 30; background: #0b3d4a; }
+  .games { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .games button { margin: 10px; width: 280px; padding: 20px 16px 24px; border-radius: 26px; font-size: 32px; }
+  .games .ico { display: block; font-size: 88px; line-height: 1.2; }
+  .games .sub { display: block; font-size: 17px; font-weight: 500; line-height: 1.3; opacity: .92; margin-top: 6px; }
+  #pickFrog { background: #2f9a56; }
+  #pickJungle { background: #c9722b; }
+
+  /* ---------- Jungle Dash ---------- */
+  #jd {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 12;
+    display: none; flex-direction: column; align-items: center;
+    background: #143f26;
+    padding: 8px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    padding-left: calc(8px + env(safe-area-inset-left));
+    padding-right: calc(8px + env(safe-area-inset-right));
+  }
+  #jd.show { display: flex; }
+  #jd .overlay { background: rgba(8, 40, 22, .94); }
+  #jdTop { width: 100%; display: flex; align-items: center; flex: 0 0 auto; padding: 2px 6px 8px; }
+  #jdStats { flex: 0 0 auto; min-width: 190px; font-size: 20px; font-weight: 600; line-height: 1.35; }
+  #jdLives { letter-spacing: 2px; white-space: nowrap; }
+  #jdStreak { margin-left: 10px; color: #ffb347; display: inline-block; }
+  #jdStreak.bump { animation: bump .35s; }
+  #jdTrack { flex: 1 1 auto; position: relative; height: 20px; margin: 0 34px 0 30px; border-radius: 10px; background: rgba(0,0,0,.32); }
+  #jdFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 10px; background: #8be07c; transition: width .35s; }
+  #jdRunner, #jdGoal { position: absolute; top: 50%; font-size: 32px; line-height: 1; transform: translate(-50%, -55%); }
+  #jdRunner { left: 0; transition: left .35s; }
+  #jdRunner span { display: inline-block; transform: scaleX(-1); }
+  #jdGoal { left: 100%; }
+  #jdWrap { flex: 1 1 auto; min-height: 0; width: 100%; position: relative; border-radius: 16px; overflow: hidden; background: #2c7a4b; }
+  #jdCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+  #jdBar { flex: 0 0 auto; width: 100%; text-align: center; padding-top: 6px; }
+  #jdDo { height: 22px; line-height: 22px; font-size: 16px; text-transform: uppercase; letter-spacing: 2px; opacity: .85; white-space: nowrap; }
+  #jdQ { height: 56px; line-height: 56px; font-size: 48px; font-weight: 800; white-space: nowrap; }
+  #jdQ.good { color: #b7f5a0; font-size: 34px; }
+  #jdQ.bad { color: #ffb0a8; font-size: 34px; }
+  #jdQ.hint { color: #cfe9ef; font-size: 24px; font-weight: 600; }
+  #jdTime { height: 10px; max-width: 560px; margin: 4px auto 6px; border-radius: 5px; background: rgba(0,0,0,.32); overflow: hidden; }
+  #jdTimeFill { height: 100%; background: #ffd84a; transform-origin: left center; transform: scaleX(0); }
+  #jdTimeFill.low { background: #ff7a3d; }
+  #jdAns { display: flex; justify-content: center; }
+  #jdAns button {
+    min-width: 136px; margin: 4px 8px; padding: 12px 18px; font-size: 40px; font-weight: 800; line-height: 1.15;
+    background: #ffd84a; color: #173a1c; box-shadow: 0 4px 0 #b99511;
+  }
+  #jdAns button.right { background: #3fae5a; color: #fff; box-shadow: 0 4px 0 #23743a; }
+  #jdAns button.wrong { background: #ff6b6b; color: #fff; box-shadow: 0 4px 0 #b83d3d; animation: shake .4s; }
+  #jdAns.off { visibility: hidden; }
+  #jdAns.locked button { pointer-events: none; }
+  #jdStart .panel { max-width: 760px; }
+  #jdChars button { min-width: 82px; }
+  #jdChars .cost { font-size: 13px; }
+  #jdResume { background: #3fae5a; margin-right: 10px; }
+  #jdBest { opacity: .85; }
+  #jdGames { margin: 12px 0 0; font-size: 18px; }
+  #jdInfoStars { font-size: 64px; line-height: 1.2; margin-bottom: 6px; }
+  #jdInfoStars span { display: inline-block; margin: 0 4px; }
+  #jdInfoStars .off { opacity: .22; -webkit-filter: grayscale(1); filter: grayscale(1); }
+  #jdInfoStars .on { animation: pop .5s both; }
+  #jdInfoMenu { margin: 20px 0 0; }
+  .flip { display: inline-block; transform: scaleX(-1); }
+
   @media (max-width: 700px), (max-height: 520px) {
     #target { font-size: 38px; min-width: 84px; padding: 0 12px; }
-    #stats { font-size: 15px; } #stats .small { font-size: 13px; }
+    #stats, #jdStats { font-size: 15px; } #stats .small, #jdStats .small { font-size: 13px; }
     #goal .label { font-size: 12px; }
     button { font-size: 15px; padding: 9px 11px; margin-left: 6px; }
     #chomp { font-size: 17px; padding: 10px 14px; }
@@ -192,6 +259,12 @@
     .panel .big { font-size: 54px; }
     #infoStars { font-size: 44px; }
     .chars .ch { font-size: 28px; } .chars button { min-width: 58px; }
+    .games button { width: 210px; font-size: 24px; padding: 12px 10px 16px; } .games .ico { font-size: 56px; } .games .sub { font-size: 14px; }
+    #jdStats { min-width: 130px; } #jdTrack { margin: 0 22px 0 20px; height: 14px; } #jdRunner, #jdGoal { font-size: 22px; }
+    #jdDo { font-size: 12px; height: 16px; line-height: 16px; }
+    #jdQ { font-size: 30px; height: 36px; line-height: 36px; } #jdQ.good, #jdQ.bad { font-size: 20px; } #jdQ.hint { font-size: 16px; }
+    #jdAns button { min-width: 74px; font-size: 24px; padding: 8px 10px; margin: 2px 5px; }
+    #jdInfoStars { font-size: 44px; }
   }
 </style>
 </head>
@@ -216,7 +289,7 @@
 </div>
 
 <!-- start / settings -->
-<div class="overlay show" id="startScreen">
+<div class="overlay" id="startScreen">
   <div class="panel">
     <h1><span id="startEmoji">🐸</span> Frog Feast</h1>
     <p class="how">Eat every lily pad that equals the number at the top.<br>Tap a pad to hop there, then tap your animal (or Chomp!) to eat.</p>
@@ -241,7 +314,7 @@
     </div>
     <button class="go" id="resumeBtn">Continue</button><button class="go" id="playBtn">Play</button>
     <div class="board" id="topBoard"></div>
-    <div><button id="boardBtn">🏆 Leaderboard</button></div>
+    <div><button id="boardBtn">🏆 Leaderboard</button><button id="gamesBtn">🎮 All games</button></div>
   </div>
 </div>
 
@@ -274,6 +347,81 @@
     <h2>🏆 Leaderboard</h2>
     <div class="board" id="menuBoard"></div>
     <button class="go" id="boardClose" style="font-size:24px;padding:14px 40px;margin-top:22px">Close</button>
+  </div>
+</div>
+
+<!-- ================= Jungle Dash ================= -->
+<div id="jd">
+  <div id="jdTop">
+    <div id="jdStats">
+      <div><span id="jdLives"></span><span id="jdStreak"></span></div>
+      <div class="small">Jungle <span id="jdLevel">1</span> &nbsp;·&nbsp; 💰 <span id="jdCoins">0</span></div>
+    </div>
+    <div id="jdTrack"><div id="jdFill"></div><div id="jdRunner"><span>🐒</span></div><div id="jdGoal">💰</div></div>
+    <button id="jdMenuBtn" aria-label="Menu">☰</button>
+  </div>
+  <div id="jdWrap"><canvas id="jdCanvas"></canvas></div>
+  <div id="jdBar">
+    <div id="jdDo"></div>
+    <div id="jdQ" class="hint"></div>
+    <div id="jdTime"><div id="jdTimeFill"></div></div>
+    <div id="jdAns" class="off"><button></button><button></button><button></button><button></button></div>
+  </div>
+
+  <!-- start / settings -->
+  <div class="overlay show" id="jdStart">
+    <div class="panel">
+      <h1><span id="jdStartEmoji" class="flip">🐒</span> Jungle Dash</h1>
+      <p class="how">Race through the jungle to the treasure chest full of gold coins.<br>Tap the right answer to jump the logs and dodge whatever is in your way.</p>
+      <div class="row">
+        <div class="title">Pick your animal</div>
+        <div class="choices chars" id="jdChars"></div>
+      </div>
+      <div class="row">
+        <div class="title">Times tables</div>
+        <div class="choices" id="jdTables">
+          <button data-n="5">Up to 5</button>
+          <button data-n="10">Up to 10</button>
+          <button data-n="12">Up to 12</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="title">Time for each question</div>
+        <div class="choices" id="jdSpeed">
+          <button data-f="10">10 seconds</button>
+          <button data-f="20">20 seconds</button>
+          <button data-f="30">30 seconds</button>
+          <button data-f="60">1 minute</button>
+          <button data-f="0">🐢 No rush</button>
+        </div>
+      </div>
+      <button class="go" id="jdResume">Continue</button><button class="go" id="jdPlay">Play</button>
+      <p id="jdBest"></p>
+      <div><button id="jdGames">🎮 All games</button></div>
+    </div>
+  </div>
+
+  <!-- treasure found / game over -->
+  <div class="overlay" id="jdInfo">
+    <div class="panel">
+      <div class="big"><span id="jdInfoEmoji">🎉</span></div>
+      <div id="jdInfoStars"></div>
+      <h2 id="jdInfoTitle"></h2>
+      <p id="jdInfoText"></p>
+      <button class="go" id="jdInfoBtn">Next</button>
+      <div><button id="jdInfoMenu">Menu</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= game picker ================= -->
+<div class="overlay show" id="pickScreen">
+  <div class="panel">
+    <h1>Pick a game</h1>
+    <div class="games">
+      <button id="pickFrog"><span class="ico">🐸</span>Frog Feast<span class="sub">Eat every lily pad that equals the number</span></button>
+      <button id="pickJungle"><span class="ico"><span class="flip" id="pickJungleEmoji">🐒</span></span>Jungle Dash<span class="sub">Answer to leap the logs and reach the treasure</span></button>
+    </div>
   </div>
 </div>
 
@@ -894,6 +1042,10 @@
     newGame();
   });
   $('menuBtn').addEventListener('click', showMenu);
+  $('gamesBtn').addEventListener('click', function () {      // back to the game picker; a game in progress stays paused
+    $('startScreen').classList.remove('show');
+    shared.showPicker();
+  });
   $('infoMenu').addEventListener('click', showMenu);
 
   // ---------- boot ----------
@@ -906,7 +1058,617 @@
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 
+  // bits the other game and the game picker use
+  var shared = window.__shared = {
+    unlockAudio: unlockAudio, tone: tone, sfx: sfx, confetti: confetti,
+    openFrog: function () { refreshMenu(); $('startScreen').classList.add('show'); layout(); },
+    showPicker: function () {}
+  };
+
   window.__ff = { S: S, settings: settings, chomp: chomp, stepFrog: stepFrog, walkTo: walkTo };   // handy for debugging
+})();
+</script>
+<script>
+// ================= Jungle Dash =================
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var shared = window.__shared;
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('jd_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('jd_' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var ANIMALS = [
+    { ch: '🐒', name: 'Monkey' },
+    { ch: '🐅', name: 'Tiger' },
+    { ch: '🐘', name: 'Elephant' },
+    { ch: '🦜', name: 'Parrot' },
+    { ch: '🐊', name: 'Croc' },
+    { ch: '🦍', name: 'Gorilla' },
+    { ch: '🐆', name: 'Leopard' },
+    { ch: '🦏', name: 'Rhino' },
+    { ch: '🦧', name: 'Orangutan' },
+    { ch: '🦛', name: 'Hippo' },
+    { ch: '🦒', name: 'Giraffe' },
+    { ch: '🦓', name: 'Zebra' },
+    { ch: '🦘', name: 'Kangaroo' },
+    { ch: '🦩', name: 'Flamingo' },
+    { ch: '🐢', name: 'Turtle' },
+    { ch: '🦥', name: 'Sloth' }
+  ];
+  // at: how far away (in screen heights) the move starts; high: jump height
+  var OBSTACLES = [
+    { kind: 'log', label: 'Jump the rolling log!', move: 'jump', at: 0.5, high: 0.34 },
+    { kind: 'rock', label: 'Jump the tumbling boulder!', move: 'jump', at: 0.5, high: 0.36 },
+    { kind: 'snake', label: 'Hop over the snake!', move: 'jump', at: 0.46, high: 0.3 },
+    { kind: 'river', label: 'Leap the crocodile river!', move: 'jump', at: 0.66, high: 0.34 },
+    { kind: 'bat', label: 'Duck under the bat!', move: 'duck', at: 0.5, high: 0 }
+  ];
+  var MAX_LIVES = 3, FAST = 1.5, HIT = 0.13, PERIOD = 7;
+  var EMOJI_FONT = 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  var SKIES = [                          // sky top, sky bottom, far trees: one set per jungle, in turn
+    ['#8fdccf', '#dff5b4', '#3f9c63'],
+    ['#ffc98a', '#ffeeb0', '#4a9a52'],
+    ['#9fb8f0', '#e3dcf7', '#3c8a6a']
+  ];
+
+  var TIMES = [10, 20, 30, 60, 0];          // seconds to answer before the obstacle arrives; 0 = it waits for you
+  var settings = { maxFactor: store.get('maxFactor', 10), secs: store.get('secs', 20), who: store.get('who', 0) };
+  if (TIMES.indexOf(settings.secs) < 0) settings.secs = 20;
+  if (!ANIMALS[settings.who]) settings.who = 0;
+  if ([5, 10, 12].indexOf(settings.maxFactor) < 0) settings.maxFactor = 10;
+
+  var G = {
+    inGame: false, paused: true, phase: 'idle', level: 1, coins: 0, shown: 0, lives: MAX_LIVES,
+    streak: 0, mistakes: 0, done: 0, total: 8,
+    obs: [], cur: null, q: null, chest: null, bits: [], used: {}, lastKind: '',
+    t: 0, v: 0, scroll: 0, gap: 0, tLeft: 0, tMax: 1, hurtT: 0, tt: 0, emit: 0, told: false,
+    lift: 0, squash: 1
+  };
+
+  var root = $('jd'), wrap = $('jdWrap'), cv = $('jdCanvas'), ctx = cv.getContext('2d');
+  var qEl = $('jdQ'), doEl = $('jdDo'), ansEl = $('jdAns'), timeFill = $('jdTimeFill');
+  var ansBtns = ansEl.children;
+  var W = 0, H = 0, dpr = 1;
+
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function pick(a) { return a[rnd(a.length)]; }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function me() { return ANIMALS[settings.who]; }
+
+  // ---------- questions ----------
+  function makeQuestion() {
+    var n = settings.maxFactor, hi = Math.min(n, 4 + G.level * 2);   // smaller tables first, the whole range by jungle 4
+    var a, b, key, guard = 0;
+    do {
+      a = 2 + rnd(hi - 1); b = 2 + rnd(n - 1);
+      if (Math.random() < 0.5) { var t = a; a = b; b = t; }
+      key = a + 'x' + b;
+      if (++guard === 60) G.used = {};       // every question has been asked: start over
+    } while (G.used[key] && guard < 120);
+    G.used[key] = true;
+
+    var ans = a * b, seen = {}, wrong = [];
+    seen[ans] = true;
+    var add = function (v) { if (v > 0 && !seen[v] && wrong.length < 3) { seen[v] = true; wrong.push(v); } };
+    shuffle([(a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1)]).forEach(add);   // near misses first
+    shuffle([ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10]).forEach(add);
+    return { a: a, b: b, ans: ans, choices: shuffle(wrong.concat([ans])) };
+  }
+  function fact() { return G.q.a + ' × ' + G.q.b + ' = ' + G.q.ans; }
+
+  // ---------- screen bits outside the picture ----------
+  function say(text, cls) { qEl.textContent = text; qEl.className = cls || ''; }
+  function renderHud() {
+    var h = '';
+    for (var i = 0; i < MAX_LIVES; i++) h += i < G.lives ? '❤️' : '🤍';
+    $('jdLives').textContent = h;
+    $('jdStreak').textContent = G.streak >= 2 ? '🔥 ' + G.streak + ' in a row' : '';
+    $('jdLevel').textContent = G.level;
+    $('jdCoins').textContent = G.shown;
+    var pct = (G.phase === 'treasure' ? 100 : Math.min(96, 100 * G.done / G.total)) + '%';
+    $('jdFill').style.width = pct;
+    $('jdRunner').style.left = pct;
+    $('jdRunner').firstChild.textContent = me().ch;
+  }
+  function bump(el) {
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    setTimeout(function () { el.classList.remove('bump'); }, 400);
+  }
+  function showAnswers(q) {
+    for (var i = 0; i < ansBtns.length; i++) { ansBtns[i].textContent = q.choices[i]; ansBtns[i].className = ''; }
+    ansEl.className = '';
+  }
+  function reveal(picked) {              // green on the right answer, red on a wrong pick
+    for (var i = 0; i < ansBtns.length; i++) {
+      if (G.q.choices[i] === G.q.ans) ansBtns[i].className = 'right';
+      else if (i === picked) ansBtns[i].className = 'wrong';
+    }
+    ansEl.className = 'locked';
+  }
+
+  // ---------- game flow ----------
+  function playerX() { return Math.max(W * 0.2, H * 0.34); }
+  function spawnD() { return (W - playerX()) / H + 0.3; }      // just off the right-hand edge
+  function newGame() {
+    G.level = 1; G.coins = G.shown = 0; G.lives = MAX_LIVES; G.streak = 0; G.used = {}; G.inGame = true;
+    startLevel();
+  }
+  function startLevel() {
+    G.total = Math.min(12, 7 + G.level);
+    G.done = 0; G.mistakes = 0; G.obs = []; G.cur = null; G.chest = null; G.bits = [];
+    G.lift = 0; G.squash = 1; G.told = false;
+    G.phase = 'run'; G.gap = 1.1; G.paused = false;
+    ansEl.className = 'off'; doEl.textContent = ''; timeFill.style.transform = 'scaleX(0)';
+    say('Jungle ' + G.level + ': ' + G.total + ' things in your way. Go!', 'hint');
+    renderHud();
+  }
+  function spawn() {
+    var type;
+    do { type = pick(OBSTACLES); } while (type.kind === G.lastKind);
+    G.lastKind = type.kind;
+    G.cur = { kind: type.kind, move: type.move, at: type.at, high: type.high, d: spawnD(), spin: 0, ok: null, fade: 1, gone: false, hopped: false };
+    G.obs.push(G.cur);
+    G.q = makeQuestion();
+    G.timed = settings.secs > 0;
+    G.tMax = G.tLeft = settings.secs || 1;
+    $('jdTime').style.visibility = G.timed ? '' : 'hidden';
+    G.phase = 'ask';
+    doEl.textContent = type.label;
+    say(G.q.a + ' × ' + G.q.b + ' = ?');
+    showAnswers(G.q);
+  }
+  function answer(i) {
+    if (G.phase !== 'ask' || G.paused) return;
+    var ok = G.q.choices[i] === G.q.ans;
+    reveal(i);
+    G.cur.ok = ok; G.phase = 'go';
+    timeFill.style.transform = 'scaleX(0)';
+    if (ok) {
+      G.streak++;
+      var mult = Math.min(G.streak, 5), pts = 10 * mult;       // streaks multiply coins, up to x5
+      G.coins += pts;
+      shared.sfx.good(G.streak);
+      say('Yes! ' + fact() + '   +' + pts + ' 💰' + (mult > 1 ? '  🔥 ×' + mult : ''), 'good');
+      renderHud();
+      if (G.streak >= 2) bump($('jdStreak'));
+    } else {
+      say('Oops! ' + fact(), 'bad');
+    }
+  }
+  function hit() {
+    G.phase = 'hurt'; G.v = 0;
+    G.lives--; G.streak = 0; G.mistakes++;
+    G.hurtT = G.lives > 0 ? 2.6 : 1.6;     // long enough to read the right answer
+    shared.sfx.bad();
+    renderHud();
+  }
+  function next(gap) {
+    G.done++; G.cur = null; G.phase = 'run'; G.gap = gap;
+    ansEl.className = 'off'; doEl.textContent = '';
+    renderHud();
+  }
+  function starsNow() { return G.mistakes === 0 ? 3 : G.mistakes === 1 ? 2 : 1; }
+  function startTreasure() {
+    var bonus = starsNow() === 3 ? 150 : 100;
+    G.phase = 'treasure'; G.v = 0; G.tt = 0; G.emit = 0; G.bonus = bonus;
+    G.coins += bonus;
+    shared.sfx.win();
+    doEl.textContent = '';
+    say('Treasure! +' + bonus + ' gold coins 💰', 'good');
+    renderHud();
+  }
+  function levelDone() {
+    var stars = starsNow(), lvl = G.level;
+    shared.confetti();
+    showInfo(me().ch, 'You found the treasure!',
+      (stars === 3 ? 'Perfect run! No mistakes. ' : '') + 'The chest had ' + G.bonus + ' gold coins. You now have ' + G.coins + ' 💰',
+      'Next jungle', function () { G.level = lvl + 1; startLevel(); }, { stars: stars, flip: true, dance: true });
+  }
+  function gameOver() {
+    G.phase = 'idle'; G.inGame = false; G.paused = true;
+    ansEl.className = 'off'; doEl.textContent = '';
+    shared.sfx.over();
+    var best = store.get('best', 0), isBest = G.coins > best;
+    if (isBest) store.set('best', G.coins);
+    showInfo(isBest ? '🏆' : me().ch, isBest ? 'New best!' : 'Game over',
+      'You collected ' + G.coins + ' gold coins and reached jungle ' + G.level + '.',
+      'Play again', newGame, { flip: !isBest });
+  }
+
+  // ---------- each frame: move things ----------
+  function update(dt) {
+    var c = G.cur, target = FAST, lift = 0, squash = 1, i;
+    G.t += dt;
+
+    if (G.phase === 'ask') {
+      // time slows while the question is up: the obstacle arrives exactly when the time runs out
+      if (!G.timed) target = Math.min(FAST, Math.max(c.d - 1, 0) * 2);      // no rush: it rolls into view and waits
+      else {
+        G.tLeft -= dt;
+        target = Math.min(FAST, Math.max(c.d - HIT, 0) / Math.max(G.tLeft, 0.05));
+        var f = Math.max(0, G.tLeft / G.tMax);
+        timeFill.style.transform = 'scaleX(' + f + ')';
+        timeFill.className = f < 0.3 ? 'low' : '';
+      }
+      if (G.timed && (G.tLeft <= 0 || c.d <= HIT)) {
+        reveal(-1);
+        say('Too slow! ' + fact(), 'bad');
+        timeFill.style.transform = 'scaleX(0)';
+        hit();
+      }
+    }
+    if (G.phase === 'hurt' || G.phase === 'treasure' || G.phase === 'idle') { target = 0; G.v = 0; }
+    G.v += (target - G.v) * Math.min(1, dt * 8);
+    var dx = G.v * dt;
+    G.scroll += dx;
+    var edge = -(playerX() / H) - 0.8;
+    for (i = G.obs.length - 1; i >= 0; i--) {
+      var o = G.obs[i];
+      o.d -= dx; o.spin += dx;
+      if (o.gone) o.fade -= dt * 4;
+      if (o.fade <= 0 || o.d < edge) G.obs.splice(i, 1);
+    }
+    if (G.chest && G.phase !== 'treasure') G.chest.d -= dx;
+
+    if (G.phase === 'go') {
+      if (c.ok) {
+        // the move follows the obstacle's position, so it always clears it whatever the speed
+        var p = (c.at - c.d) / (2 * c.at);
+        if (p > 0) {
+          if (!c.hopped) { c.hopped = true; shared.sfx.hop(); }
+          var arc = Math.sin(Math.PI * Math.min(p, 1));
+          if (c.move === 'duck') squash = 1 - 0.55 * Math.min(1, arc * 1.8); else lift = arc * c.high;
+        }
+        if (p >= 1) next(0.6);
+      } else if (c.d <= HIT) hit();
+    } else if (G.phase === 'hurt') {
+      G.hurtT -= dt;
+      if (G.hurtT <= 0) {
+        if (G.lives <= 0) { gameOver(); return; }
+        c.gone = true;
+        say('Keep going!', 'hint');
+        next(0.7);
+      }
+    } else if (G.phase === 'run') {
+      G.gap -= dt;
+      if (G.gap <= 0) {
+        if (G.done >= G.total) {
+          G.chest = { d: spawnD(), open: 0 }; G.phase = 'chest';
+          say('The treasure chest is just ahead!', 'hint');
+        } else spawn();
+      }
+    } else if (G.phase === 'chest') {
+      if (G.chest.d <= 0.48) startTreasure();
+    } else if (G.phase === 'treasure') {
+      G.tt += dt;
+      G.chest.open = Math.min(1, G.tt / 0.35);
+      if (G.tt > 0.3 && G.tt < 1.7) {          // gold coins burst out of the chest
+        G.emit += dt;
+        while (G.emit > 0.045 && G.bits.length < 60) {
+          G.emit -= 0.045;
+          G.bits.push({ x: G.chest.d + (Math.random() - 0.5) * 0.1, y: 0.16, vx: (Math.random() - 0.5) * 1.1, vy: 0.9 + Math.random() * 0.8, r: 0.02 + Math.random() * 0.008, rest: false });
+        }
+      }
+      if (G.tt > 2.7 && !G.told) { G.told = true; levelDone(); }
+    }
+
+    G.lift += (lift - G.lift) * Math.min(1, dt * 22);
+    G.squash += (squash - G.squash) * Math.min(1, dt * 22);
+    for (i = 0; i < G.bits.length; i++) {
+      var b = G.bits[i];
+      if (b.rest) continue;
+      b.vy -= 2.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.y <= 0 && b.vy < 0) { b.y = 0; b.rest = true; }
+    }
+    if (G.shown !== G.coins) {               // the coin counter ticks up
+      G.shown += Math.max(1, Math.ceil((G.coins - G.shown) * Math.min(1, dt * 7)));
+      if (G.shown > G.coins) G.shown = G.coins;
+      $('jdCoins').textContent = G.shown;
+    }
+  }
+
+  // ---------- each frame: draw the picture ----------
+  // scenery repeats every PERIOD screen heights; x positions are in screen heights
+  var far = [], mid = [], pebbles = [], leaves = [];
+  (function () {
+    var i;
+    for (i = 0; i < 16; i++) far.push({ x: i * PERIOD / 16 + Math.random() * 0.2, r: 0.16 + Math.random() * 0.12, h: 0.14 + Math.random() * 0.16 });
+    for (i = 0; i < 8; i++) mid.push({ x: i * PERIOD / 8 + Math.random() * 0.4, s: 0.4 + Math.random() * 0.18, ch: i % 3 === 1 ? '🌳' : '🌴' });
+    for (i = 0; i < 22; i++) pebbles.push({ x: Math.random() * PERIOD, y: 0.07 + Math.random() * 0.11, w: 0.015 + Math.random() * 0.03 });
+    for (i = 0; i < 6; i++) leaves.push({ x: i * PERIOD / 6 + Math.random() * 0.5, s: 0.13 + Math.random() * 0.06 });
+  })();
+  function wrapX(x, par) {
+    var m = (x - G.scroll * par) % PERIOD;
+    if (m < 0) m += PERIOD;
+    return (m - 0.8) * H;
+  }
+  function emoji(ch, x, y, size, flip, rot, sy) {   // (x, y) is the middle of the bottom edge
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(flip ? -1 : 1, sy || 1);
+    ctx.font = Math.round(size) + EMOJI_FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#000';                  // a see-through fill colour would fade the emoji too
+    ctx.fillText(ch, 0, -size * 0.12);
+    ctx.restore();
+  }
+  function disc(x, y, r, fill, stroke, lw) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill; ctx.fill();
+    if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function oval(x, y, rx, ry, fill) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
+    ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.restore();
+    ctx.fillStyle = fill; ctx.fill();
+  }
+  function drawLog(x, g, spin) {           // seen end-on, rolling toward the player
+    var r = H * 0.085, i;
+    ctx.save(); ctx.translate(x, g - r); ctx.rotate(-spin / 0.085);
+    disc(0, 0, r, '#b9814a', '#6b4423', r * 0.2);
+    disc(0, 0, r * 0.58, '#cf9a5f', '#9a6a38', r * 0.07);
+    disc(0, 0, r * 0.22, '#b9814a', '#9a6a38', r * 0.07);
+    ctx.strokeStyle = '#6b4423'; ctx.lineWidth = r * 0.09; ctx.lineCap = 'round';
+    for (i = 0; i < 3; i++) {
+      ctx.rotate(Math.PI * 2 / 3);
+      ctx.beginPath(); ctx.moveTo(r * 0.3, 0); ctx.lineTo(r * 0.78, 0); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawRock(x, g, spin) {
+    var r = H * 0.09, i, pts = [1, 0.86, 0.98, 0.8, 1, 0.9, 0.82, 0.96];
+    ctx.save(); ctx.translate(x, g - r * 0.92); ctx.rotate(-spin / 0.09);
+    ctx.beginPath();
+    for (i = 0; i < pts.length; i++) {
+      var a = i / pts.length * Math.PI * 2;
+      ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * pts[i], Math.sin(a) * r * pts[i]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#8d949c'; ctx.fill();
+    ctx.lineWidth = r * 0.12; ctx.strokeStyle = '#565c63'; ctx.lineJoin = 'round'; ctx.stroke();
+    disc(-r * 0.3, -r * 0.25, r * 0.16, '#a9b0b8');
+    disc(r * 0.3, r * 0.3, r * 0.12, '#737a82');
+    disc(r * 0.25, -r * 0.4, r * 0.08, '#737a82');
+    ctx.restore();
+  }
+  function drawRiver(x, g) {
+    oval(x, g + H * 0.035, H * 0.33, H * 0.05, '#3f9bd6');
+    oval(x - H * 0.08, g + H * 0.03, H * 0.16, H * 0.018, '#7cc4ee');
+    emoji('🐊', x, g + H * 0.06, H * 0.17, false, Math.sin(G.t * 3) * 0.05);
+  }
+  function drawObstacle(o, g) {
+    var x = playerX() + o.d * H;
+    ctx.globalAlpha = Math.max(0, o.fade);
+    if (o.kind === 'log') drawLog(x, g, o.spin);
+    else if (o.kind === 'rock') drawRock(x, g, o.spin);
+    else if (o.kind === 'river') drawRiver(x, g);
+    else if (o.kind === 'snake') emoji('🐍', x, g + H * 0.015, H * 0.15, false, Math.sin(G.t * 6) * 0.08);
+    else emoji('🦇', x, g - H * 0.14 + Math.sin(G.t * 9) * H * 0.012, H * 0.15, false, 0, 1 - Math.abs(Math.sin(G.t * 9)) * 0.2);
+    ctx.globalAlpha = 1;
+  }
+  function coin(x, y, r) {
+    disc(x, y, r, '#ffd23f', '#c9930a', r * 0.22);
+    disc(x - r * 0.25, y - r * 0.25, r * 0.22, '#fff3b0');
+  }
+  function drawChest(x, g, open) {
+    var w = H * 0.3, h = w * 0.5, lid = w * 0.3, l = x - w / 2, top = g - h, i;
+    if (open > 0.3) {                       // the gold piled up inside
+      for (i = 0; i < 7; i++) coin(l + w * (0.14 + i * 0.12), top - w * 0.02 - (i % 2) * w * 0.05, w * 0.075);
+      for (i = 0; i < 4; i++) coin(l + w * (0.26 + i * 0.16), top - w * 0.1, w * 0.075);
+    }
+    ctx.lineJoin = 'round';
+    // lid, hinged at the back and swinging open
+    ctx.save();
+    ctx.translate(l, top); ctx.rotate(-open * 1.15);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -lid * 0.45);
+    ctx.quadraticCurveTo(w / 2, -lid * 1.5, w, -lid * 0.45); ctx.lineTo(w, 0); ctx.closePath();
+    ctx.fillStyle = '#a8632a'; ctx.fill();
+    ctx.lineWidth = w * 0.035; ctx.strokeStyle = '#5a3310'; ctx.stroke();
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(w * 0.14, -lid * 0.78, w * 0.08, lid * 0.78); ctx.fillRect(w * 0.78, -lid * 0.78, w * 0.08, lid * 0.78);
+    ctx.restore();
+    // box
+    ctx.fillStyle = '#8f5220'; ctx.fillRect(l, top, w, h);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(l + w * 0.14, top, w * 0.08, h); ctx.fillRect(l + w * 0.78, top, w * 0.08, h);
+    ctx.lineWidth = w * 0.035; ctx.strokeStyle = '#5a3310'; ctx.strokeRect(l, top, w, h);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - w * 0.07, top - w * 0.01, w * 0.14, w * 0.16);
+    ctx.strokeRect(x - w * 0.07, top - w * 0.01, w * 0.14, w * 0.16);
+    disc(x, top + w * 0.07, w * 0.025, '#5a3310');
+  }
+  function draw() {
+    if (!W || !H) return;
+    var g = H * 0.8, x0 = playerX(), s = H * 0.21, i, it;
+    var sky = SKIES[(G.level - 1) % SKIES.length];
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var grad = ctx.createLinearGradient(0, 0, 0, g);
+    grad.addColorStop(0, sky[0]); grad.addColorStop(1, sky[1]);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+    for (i = 0; i < far.length; i++) { it = far[i]; disc(wrapX(it.x, 0.2), g - it.h * H, it.r * H, sky[2]); }
+    ctx.fillStyle = sky[2]; ctx.fillRect(0, g - H * 0.16, W, H * 0.16);
+    for (i = 0; i < mid.length; i++) { it = mid[i]; emoji(it.ch, wrapX(it.x, 0.5), g + H * 0.03, it.s * H); }
+
+    ctx.fillStyle = '#7d5631'; ctx.fillRect(0, g, W, H - g);
+    ctx.fillStyle = '#4c9f45'; ctx.fillRect(0, g - 1, W, H * 0.032);
+    for (i = 0; i < pebbles.length; i++) { it = pebbles[i]; oval(wrapX(it.x, 1), g + it.y * H, it.w * H, it.w * H * 0.35, 'rgba(0,0,0,.16)'); }
+
+    for (i = 0; i < G.obs.length; i++) drawObstacle(G.obs[i], g);
+    if (G.chest) {
+      var cx = x0 + G.chest.d * H;
+      drawChest(cx, g, G.chest.open);
+      if (G.phase === 'treasure') {
+        ctx.globalAlpha = 0.5 + 0.5 * Math.sin(G.t * 8);
+        emoji('✨', cx - H * 0.2, g - H * 0.3, H * 0.09); emoji('✨', cx + H * 0.19, g - H * 0.36, H * 0.07);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // the animal: bobs as it runs, lifts when jumping, squashes when ducking, wobbles when hurt
+    var bob = 0, rot = 0, lift = G.lift * H, beat = Math.sin(G.t * 11);
+    if (G.phase === 'treasure') { bob = Math.abs(Math.sin(G.t * 7)) * s * 0.3; rot = Math.sin(G.t * 7) * 0.15; }
+    else if (G.phase === 'hurt') rot = Math.sin(G.t * 26) * 0.2;
+    else if (lift > 2) rot = 0.12;
+    else if (G.v > 0.02) { bob = Math.abs(beat) * s * 0.08; rot = beat * 0.05; }
+    oval(x0, g + H * 0.012, s * 0.36 * (1 - Math.min(0.5, G.lift)), s * 0.07, 'rgba(0,0,0,.22)');
+    if (G.phase === 'hurt' && Math.sin(G.t * 30) > 0.3) ctx.globalAlpha = 0.45;
+    emoji(me().ch, x0, g + H * 0.012 - bob - lift, s, true, rot, G.squash);
+    ctx.globalAlpha = 1;
+    if (G.phase === 'hurt' && G.cur) emoji(G.cur.kind === 'river' ? '💦' : '💥', x0 + s * 0.35, g - s * 0.85, s * 0.5);
+
+    for (i = 0; i < G.bits.length; i++) { it = G.bits[i]; coin(x0 + it.x * H, g - it.y * H - it.r * H * 0.4, it.r * H); }
+    for (i = 0; i < leaves.length; i++) { it = leaves[i]; emoji('🌿', wrapX(it.x, 1.35), H + it.s * H * 0.2, it.s * H); }
+  }
+
+  var raf = 0, last = 0;
+  function frame(ts) {
+    raf = requestAnimationFrame(frame);
+    var dt = Math.min(0.05, Math.max(0, (ts - last) / 1000));
+    last = ts;
+    if (!G.paused) update(dt);
+    draw();
+  }
+  function size() {
+    var w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    W = w; H = h;
+    draw();
+  }
+
+  // ---------- info screen ----------
+  function showInfo(face, title, text, btn, action, extra) {
+    extra = extra || {};
+    var e = $('jdInfoEmoji');
+    e.textContent = face;
+    e.className = extra.dance ? 'dance' : '';
+    e.parentNode.className = 'big' + (extra.flip ? ' flip' : '');
+    $('jdInfoTitle').textContent = title;
+    $('jdInfoText').textContent = text;
+    var st = $('jdInfoStars');
+    st.innerHTML = '';
+    st.style.display = extra.stars ? '' : 'none';
+    for (var i = 0; extra.stars && i < 3; i++) {
+      var sp = document.createElement('span');
+      sp.textContent = '⭐';
+      if (i < extra.stars) { sp.className = 'on'; sp.style.animationDelay = (0.25 + i * 0.3) + 's'; }
+      else sp.className = 'off';
+      st.appendChild(sp);
+    }
+    $('jdInfoBtn').textContent = btn;
+    $('jdInfoBtn').onclick = function () { shared.unlockAudio(); $('jdInfo').classList.remove('show'); action(); };
+    $('jdInfo').classList.add('show');
+  }
+
+  // ---------- menu ----------
+  var resumeInfo = false;
+  function refreshMenu() {
+    var box = $('jdChars'), bs, i;
+    box.innerHTML = '';
+    ANIMALS.forEach(function (a, n) {
+      var b = document.createElement('button');
+      b.setAttribute('data-c', n);
+      b.className = n === settings.who ? 'on' : '';
+      var ch = document.createElement('span'); ch.className = 'ch flip'; ch.textContent = a.ch;
+      var nm = document.createElement('span'); nm.className = 'cost'; nm.textContent = a.name;
+      b.appendChild(ch); b.appendChild(nm); box.appendChild(b);
+    });
+    bs = $('jdTables').children;
+    for (i = 0; i < bs.length; i++) bs[i].className = (+bs[i].getAttribute('data-n') === settings.maxFactor) ? 'on' : '';
+    bs = $('jdSpeed').children;
+    for (i = 0; i < bs.length; i++) bs[i].className = (+bs[i].getAttribute('data-f') === settings.secs) ? 'on' : '';
+    $('jdStartEmoji').textContent = me().ch;
+    $('pickJungleEmoji').textContent = me().ch;
+    $('jdResume').style.display = G.inGame ? '' : 'none';
+    $('jdPlay').textContent = G.inGame ? 'New game' : 'Play';
+    var best = store.get('best', 0);
+    $('jdBest').textContent = best ? 'Best so far: ' + best + ' gold coins 💰' : '';
+  }
+  function showMenu() {
+    resumeInfo = G.inGame && $('jdInfo').classList.contains('show');
+    G.paused = true;
+    $('jdInfo').classList.remove('show');
+    refreshMenu();
+    $('jdStart').classList.add('show');
+  }
+  function buttonIn(e) { return e.target.closest ? e.target.closest('button') : null; }
+  $('jdChars').addEventListener('click', function (e) {
+    var b = buttonIn(e);
+    if (!b) return;
+    settings.who = +b.getAttribute('data-c'); store.set('who', settings.who);
+    refreshMenu(); renderHud();
+    if (resumeInfo) $('jdInfoEmoji').textContent = me().ch;
+  });
+  $('jdTables').addEventListener('click', function (e) {
+    var b = buttonIn(e);
+    if (b) { settings.maxFactor = +b.getAttribute('data-n'); store.set('maxFactor', settings.maxFactor); refreshMenu(); }
+  });
+  $('jdSpeed').addEventListener('click', function (e) {
+    var b = buttonIn(e);
+    if (b) { settings.secs = +b.getAttribute('data-f'); store.set('secs', settings.secs); refreshMenu(); }
+  });
+  $('jdPlay').addEventListener('click', function () {
+    shared.unlockAudio();
+    $('jdStart').classList.remove('show');
+    newGame();
+  });
+  $('jdResume').addEventListener('click', function () {
+    shared.unlockAudio();
+    $('jdStart').classList.remove('show');
+    if (resumeInfo) $('jdInfo').classList.add('show');
+    G.paused = false;
+  });
+  $('jdMenuBtn').addEventListener('click', showMenu);
+  $('jdInfoMenu').addEventListener('click', showMenu);
+  ansEl.addEventListener('click', function (e) {
+    var b = buttonIn(e);
+    if (!b) return;
+    shared.unlockAudio();
+    answer(Array.prototype.indexOf.call(ansBtns, b));
+  });
+  document.addEventListener('keydown', function (e) {       // with a keyboard: 1 to 4 pick an answer
+    if (!root.classList.contains('show') || e.key < '1' || e.key > '4' || e.key.length !== 1) return;
+    answer(+e.key - 1);
+  });
+
+  // ---------- game picker ----------
+  function openJungle() {
+    root.classList.add('show');
+    refreshMenu(); renderHud(); size();
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  function closeJungle() {               // a game in progress stays paused behind its menu
+    root.classList.remove('show');
+    cancelAnimationFrame(raf); raf = 0;
+  }
+  shared.showPicker = function () { $('pickScreen').classList.add('show'); };
+  $('pickFrog').addEventListener('click', function () {
+    shared.unlockAudio();
+    $('pickScreen').classList.remove('show');
+    shared.openFrog();
+  });
+  $('pickJungle').addEventListener('click', function () {
+    shared.unlockAudio();
+    $('pickScreen').classList.remove('show');
+    openJungle();
+  });
+  $('jdGames').addEventListener('click', function () { closeJungle(); shared.showPicker(); });
+
+  window.addEventListener('resize', size);
+  window.addEventListener('orientationchange', function () { setTimeout(size, 300); });
+  refreshMenu();
+
+  window.__jd = { G: G, settings: settings, answer: answer };   // handy for debugging
 })();
 </script>
 </body>

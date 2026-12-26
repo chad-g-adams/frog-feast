@@ -1,5 +1,5 @@
-// Lets the game keep working with no internet once it has been opened once (HTTPS hosting only).
-var CACHE = 'frog-feast-v2';
+// Lets the games keep working with no internet once it has been opened once (HTTPS hosting only).
+var CACHE = 'math-games-v3';
 var FILES = ['./', 'index.html', 'frog-icon.png'];
 
 self.addEventListener('install', function (e) {
